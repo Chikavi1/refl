@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Business;
+use App\Models\Campaign;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class CampaignController extends Controller
+{
+    /**
+     * Display a listing of the campaigns.
+     */
+    public function index()
+    {
+        $campaigns = Campaign::with('business');
+
+        if (auth()->user()->role !== 'admin') {
+            $campaigns->whereHas('business', function ($query) {
+                $query->where('owner_user_id', auth()->id());
+            });
+        }
+
+        $campaigns = $campaigns->latest()->paginate(10);
+
+        return view('campaigns.index', compact('campaigns'));
+    }
+    /**
+     * Show the form for creating a new campaign.
+     */
+    public function create()
+    {
+        $businesses = Business::where('owner_user_id', auth()->id())->get();
+        $conversionTypes = ['sale', 'subscription', 'lead'];
+        $commissionTypes = ['percentage', 'fixed'];
+        $commissionScopes = ['first_payment', 'recurring', 'lifetime'];
+        $attributionModels = ['first_click', 'last_click'];
+        $visibilities = ['public', 'private'];
+        $statuses = ['draft', 'active', 'paused', 'ended'];
+
+        return view('campaigns.create', compact(
+            'businesses',
+            'conversionTypes',
+            'commissionTypes',
+            'commissionScopes',
+            'attributionModels',
+            'visibilities',
+            'statuses'
+        ));
+    }
+
+    /**
+     * Store a newly created campaign in storage.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'business_id' => ['required', 'exists:businesses,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'in:draft,active,paused,ended'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'conversion_type' => ['required', 'in:sale,subscription,lead'],
+            'commission_type' => ['required', 'in:percentage,fixed'],
+            'commission_value' => ['required', 'numeric', 'min:0'],
+            'commission_scope' => ['required', 'in:first_payment,recurring,lifetime'],
+            'commission_duration_months' => ['nullable', 'integer', 'min:1'],
+            'cookie_duration_days' => ['required', 'integer', 'min:1'],
+            'attribution_model' => ['required', 'in:first_click,last_click'],
+            'approval_required' => ['boolean'],
+            'visibility' => ['required', 'in:public,private'],
+        ]);
+
+        // Ensure the business belongs to the authenticated user
+        $business = Business::where('id', $validated['business_id'])
+            ->where('owner_user_id', auth()->id())
+            ->firstOrFail();
+
+        // Generate slug from name
+        $validated['slug'] = $this->generateUniqueSlug($validated['name']);
+
+        // Convert approval_required to boolean if not set
+        $validated['approval_required'] = $request->has('approval_required');
+
+        $campaign = Campaign::create($validated);
+
+        return redirect()
+            ->route('campaigns.show', $campaign)
+            ->with('success', 'Campaña creada exitosamente');
+    }
+
+    /**
+     * Display the specified campaign.
+     */
+    public function show(Campaign $campaign)
+    {
+        $this->authorize('view', $campaign);
+
+        return view('campaigns.show', compact('campaign'));
+    }
+
+    /**
+     * Show the form for editing the specified campaign.
+     */
+    public function edit(Campaign $campaign)
+    {
+        $this->authorize('update', $campaign);
+
+        $businesses = Business::where('owner_user_id', auth()->id())->get();
+        $conversionTypes = ['sale', 'subscription', 'lead'];
+        $commissionTypes = ['percentage', 'fixed'];
+        $commissionScopes = ['first_payment', 'recurring', 'lifetime'];
+        $attributionModels = ['first_click', 'last_click'];
+        $visibilities = ['public', 'private'];
+        $statuses = ['draft', 'active', 'paused', 'ended'];
+
+        return view('campaigns.edit', compact(
+            'campaign',
+            'businesses',
+            'conversionTypes',
+            'commissionTypes',
+            'commissionScopes',
+            'attributionModels',
+            'visibilities',
+            'statuses'
+        ));
+    }
+
+    /**
+     * Update the specified campaign in storage.
+     */
+    public function update(Request $request, Campaign $campaign)
+    {
+        $this->authorize('update', $campaign);
+
+        $validated = $request->validate([
+            'business_id' => ['required', 'exists:businesses,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'in:draft,active,paused,ended'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'conversion_type' => ['required', 'in:sale,subscription,lead'],
+            'commission_type' => ['required', 'in:percentage,fixed'],
+            'commission_value' => ['required', 'numeric', 'min:0'],
+            'commission_scope' => ['required', 'in:first_payment,recurring,lifetime'],
+            'commission_duration_months' => ['nullable', 'integer', 'min:1'],
+            'cookie_duration_days' => ['required', 'integer', 'min:1'],
+            'attribution_model' => ['required', 'in:first_click,last_click'],
+            'approval_required' => ['boolean'],
+            'visibility' => ['required', 'in:public,private'],
+        ]);
+
+        // Ensure the business belongs to the authenticated user
+        $business = Business::where('id', $validated['business_id'])
+            ->where('owner_user_id', auth()->id())
+            ->firstOrFail();
+
+        // Generate new slug if name has changed
+        if ($campaign->name !== $validated['name']) {
+            $validated['slug'] = $this->generateUniqueSlug($validated['name']);
+        }
+
+        // Convert approval_required to boolean if not set
+        $validated['approval_required'] = $request->has('approval_required');
+
+        $campaign->update($validated);
+
+        return redirect()
+            ->route('campaigns.show', $campaign)
+            ->with('success', 'Campaña actualizada exitosamente');
+    }
+
+    /**
+     * Remove the specified campaign from storage.
+     */
+    public function destroy(Campaign $campaign)
+    {
+        $this->authorize('delete', $campaign);
+
+        $campaign->delete();
+
+        return redirect()
+            ->route('campaigns.index')
+            ->with('success', 'Campaña eliminada exitosamente');
+    }
+
+    /**
+     * Generate a unique slug for the campaign.
+     */
+    protected function generateUniqueSlug($name)
+    {
+        $slug = Str::slug($name);
+        $count = Campaign::where('slug', 'LIKE', "{$slug}%")->count();
+
+        return $count ? "{$slug}-{$count}" : $slug;
+    }
+}
