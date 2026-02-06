@@ -12,7 +12,8 @@ class AffiliateSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::where('role', 'affiliate')->first();
+        $user = User::where('role', 'user')->first();
+
         $business = Business::first();
         $campaign = Campaign::first();
 

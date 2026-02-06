@@ -25,5 +25,13 @@ class UserSeeder extends Seeder
             'payment_info' => 'SPEI - 1234567890',
             'role' => 'user',
         ]);
+
+        User::create([
+            'name' => 'Cooky',
+            'email' => 'cooky@test.com',
+            'password' => Hash::make('password'),
+            'role' => 'business',
+        ]);
+
     }
 }
