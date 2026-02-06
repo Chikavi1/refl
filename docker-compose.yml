@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  app:
+    image: refl-app-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: refl-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - refl-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: refl-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d/:/etc/nginx/conf.d/
+    depends_on:
+      - app
+    networks:
+      - refl-network
+
+  db:
+    image: postgres:16
+    container_name: refl-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - refl-network
+
+  npm:
+    image: node:20
+    container_name: refl-npm
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - refl-network
+    depends_on:
+      - app
+
+networks:
+  refl-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
