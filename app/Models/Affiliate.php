@@ -15,12 +15,14 @@ class Affiliate extends Model
         'commission_type',
         'commission_value',
         'payment_info',
+        'balance',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'commission_value' => 'decimal:2',
+        'balance' => 'decimal:2',
     ];
 
     public function user()
