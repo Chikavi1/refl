@@ -16,6 +16,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         Campaign::class => CampaignPolicy::class,
+        Business::class => BusinessPolicy::class,
     ];
 
     /**

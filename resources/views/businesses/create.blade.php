@@ -23,21 +23,25 @@
                     </div>
 
                     <!-- Owner Selection -->
-                    <div>
-                        <label for="owner_user_id" class="block text-sm font-medium text-gray-700">Propietario</label>
-                        <select id="owner_user_id" name="owner_user_id" required
-                            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                            <option value="">Seleccione un propietario</option>
-                            @foreach($users as $user)
-                                <option value="{{ $user->id }}" {{ old('owner_user_id') == $user->id ? 'selected' : '' }}>
-                                    {{ $user->name }} ({{ $user->email }})
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('owner_user_id')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    @if(auth()->user()->role === 'admin')
+                        <div>
+                            <label for="owner_user_id" class="block text-sm font-medium text-gray-700">Propietario</label>
+                            <select id="owner_user_id" name="owner_user_id" required
+                                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                <option value="">Seleccione un propietario</option>
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ old('owner_user_id') == $user->id ? 'selected' : '' }}>
+                                        {{ $user->name }} ({{ $user->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('owner_user_id')
+                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    @else
+                        <input type="hidden" name="owner_user_id" value="{{ auth()->id() }}">
+                    @endif
 
                     <!-- Status -->
                     <div class="flex items-start">

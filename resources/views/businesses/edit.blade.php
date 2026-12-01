@@ -23,17 +23,96 @@
                         @enderror
                     </div>
 
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700">Descripción</label>
+                        <textarea name="description" id="description" rows="3"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">{{ old('description', $business->description) }}</textarea>
+                        @error('description')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Commission Value -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="commission_value" class="block text-sm font-medium text-gray-700">Valor de Comisión</label>
+                            <input type="number" step="0.01" name="commission_value" id="commission_value"
+                                value="{{ old('commission_value', $business->commission_value) }}" required
+                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                            @error('commission_value')
+                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Commission Type -->
+                        <div>
+                            <label for="commission_type" class="block text-sm font-medium text-gray-700">Tipo de Comisión</label>
+                            <select id="commission_type" name="commission_type" required
+                                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                <option value="percentage" {{ old('commission_type', $business->commission_type) === 'percentage' ? 'selected' : '' }}>Porcentaje (%)</option>
+                                <option value="fixed" {{ old('commission_type', $business->commission_type) === 'fixed' ? 'selected' : '' }}>Monto Fijo ($)</option>
+                            </select>
+                            @error('commission_type')
+                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Payment Info -->
+                    <div>
+                        <label for="payment_info" class="block text-sm font-medium text-gray-700">Información de Pago</label>
+                        <input type="text" name="payment_info" id="payment_info"
+                            value="{{ old('payment_info', $business->payment_info) }}" required
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            placeholder="Ej: Transferencia, PayPal, etc.">
+                        @error('payment_info')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Logo -->
+                    <div>
+                        <label for="logo" class="block text-sm font-medium text-gray-700">URL del Logo</label>
+                        <input type="url" name="logo" id="logo"
+                            value="{{ old('logo', $business->logo) }}"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            placeholder="https://example.com/logo.png">
+                        @error('logo')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Cover Image -->
+                    <div>
+                        <label for="cover_image" class="block text-sm font-medium text-gray-700">URL de la Imagen de Portada</label>
+                        <input type="url" name="cover_image" id="cover_image"
+                            value="{{ old('cover_image', $business->cover_image) }}"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            placeholder="https://example.com/cover.jpg">
+                        @error('cover_image')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <!-- Owner Selection -->
                     <div>
                         <label for="owner_user_id" class="block text-sm font-medium text-gray-700">Propietario</label>
-                        <select id="owner_user_id" name="owner_user_id" required
-                            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                            @foreach($users as $user)
-                                <option value="{{ $user->id }}" {{ (old('owner_user_id', $business->owner_user_id) == $user->id) ? 'selected' : '' }}>
-                                    {{ $user->name }} ({{ $user->email }})
-                                </option>
-                            @endforeach
-                        </select>
+                        @if(auth()->user()->role === 'admin')
+                            <select id="owner_user_id" name="owner_user_id" required
+                                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ (old('owner_user_id', $business->owner_user_id) == $user->id) ? 'selected' : '' }}>
+                                        {{ $user->name }} ({{ $user->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="hidden" name="owner_user_id" value="{{ auth()->id() }}">
+                            <div class="mt-1 block w-full px-3 py-2 bg-gray-50 text-gray-700 rounded-md border border-gray-300">
+                                {{ auth()->user()->name }} ({{ auth()->user()->email }})
+                            </div>
+                        @endif
                         @error('owner_user_id')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
