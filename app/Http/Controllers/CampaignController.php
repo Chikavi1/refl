@@ -12,6 +12,45 @@ use Illuminate\Validation\Rule;
 class CampaignController extends Controller
 {
     /**
+     * Subscribe the authenticated user to a campaign.
+     *
+     * @param  \App\Models\Campaign  $campaign
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function subscribe(Campaign $campaign)
+    {
+        $user = auth()->user();
+
+        // Check if user is authenticated and has the 'user' role
+        if (!$user || $user->role !== 'user') {
+            return redirect()->back()->with('error', 'Solo los usuarios pueden suscribirse a campañas.');
+        }
+
+        // Check if the campaign is active
+        if ($campaign->status !== 'active' ||
+            $campaign->starts_at > now() ||
+            ($campaign->ends_at && $campaign->ends_at < now())) {
+            return redirect()->back()->with('error', 'Esta campaña no está disponible para suscripción.');
+        }
+
+        // Check if user is already subscribed to this campaign
+        if ($user->affiliates()->where('campaign_id', $campaign->id)->exists()) {
+            return redirect()->back()->with('info', 'Ya estás suscrito a esta campaña.');
+        }
+
+        // Create a new affiliate record
+        $affiliate = $user->affiliates()->create([
+            'campaign_id' => $campaign->id,
+            'business_id' => $campaign->business_id,
+            'code' => strtoupper(Str::random(8)),
+            'is_active' => true,
+            'commission_type' => $campaign->commission_type,
+            'commission_value' => $campaign->commission_value,
+        ]);
+
+        return redirect()->back()->with('success', '¡Te has suscrito exitosamente a la campaña! Tu código de afiliado es: ' . $affiliate->code);
+    }
+    /**
      * Display a listing of the campaigns.
      */
     public function index()

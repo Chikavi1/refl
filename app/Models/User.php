@@ -33,6 +33,12 @@ class User extends Authenticatable
     }
 
     // Relaciones
+    public function affiliates()
+    {
+        return $this->hasMany(Affiliate::class);
+    }
+
+    // Keep for backward compatibility
     public function affiliate()
     {
         return $this->hasOne(Affiliate::class);

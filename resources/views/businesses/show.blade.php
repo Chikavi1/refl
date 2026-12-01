@@ -114,7 +114,69 @@
                         <p class="text-gray-600 mb-4">
                             {{ $business->description ?? 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.' }}
                         </p>
+                    </div>
+                </div>
 
+                <!-- Campaigns Section -->
+                <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+                    <div class="p-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Campañas Activas</h2>
+
+                        @if($campaigns->count() > 0)
+                            <div class="space-y-4">
+                                @foreach($campaigns as $campaign)
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-medium text-gray-900">{{ $campaign->name }}</h3>
+                                                <p class="text-sm text-gray-500 mt-1">
+                                                    {{ $campaign->description }}
+                                                </p>
+                                                <div class="mt-2">
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                        {{ ucfirst($campaign->commission_type) }}: {{ $campaign->commission_value }}%
+                                                    </span>
+                                                    @if($campaign->ends_at)
+                                                        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                            Válido hasta: {{ $campaign->ends_at->format('d M Y') }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            @auth
+                                                @if(auth()->user()->role === 'user')
+                                                    @if(auth()->user()->affiliates()->where('campaign_id', $campaign->id)->exists())
+                                                    <span class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600">
+                                                        Ya estás suscrito
+                                                    </span>
+                                                @else
+                                                    <form action="{{ route('campaigns.subscribe', $campaign) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        @method('POST')
+                                                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                                            Suscribirse
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                                @else
+                                                    <span class="text-sm text-gray-500">
+                                                        {{ auth()->user()->role === 'admin' ? 'Admin' : 'Propietario' }}
+                                                    </span>
+                                                @endif
+                                            @else
+                                                <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                                    Iniciar sesión para suscribirse
+                                                </a>
+                                            @endauth
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="text-center py-4">
+                                <p class="text-gray-500">No hay campañas activas en este momento.</p>
+                            </div>
+                        @endif
                     </div>
                 </div>
 

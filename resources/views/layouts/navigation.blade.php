@@ -22,18 +22,14 @@
                     @endif
 
 
-                    @if (Auth::user()->role === 'admin')
+                    @if (Auth::user()->role === 'business' || Auth::user()->role === 'admin')
                         <x-nav-link :href="route('businesses.index')" :active="request()->routeIs('businesses.*')">
-                            {{ __('Empresas') }}
+                            {{ __('Negocios') }}
                         </x-nav-link>
-                    @endif
-
-
-                      @if (Auth::user()->role === 'business' || Auth::user()->role === 'admin')
                         <x-nav-link :href="route('campaigns.index')" :active="request()->routeIs('campaigns.*')">
                             {{ __('Campañas') }}
                         </x-nav-link>
-                          <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                             {{ __('Usuarios') }}
                         </x-nav-link>
                         @endif

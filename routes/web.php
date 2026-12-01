@@ -47,6 +47,9 @@ Route::middleware('auth')->group(function () {
     // Business Routes
     Route::resource('businesses', BusinessController::class);
 
+    // Campaign Subscription Route
+    Route::post('campaigns/{campaign}/subscribe', [CampaignController::class, 'subscribe'])->name('campaigns.subscribe');
+
     Route::get('purchases', [PurchaseController::class, 'index']);
     Route::post('purchases', [PurchaseController::class, 'store']);
 
