@@ -51,4 +51,9 @@ class Business extends Model
     {
         return $this->hasMany(Campaign::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(BusinessReview::class);
+    }
 }

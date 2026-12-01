@@ -41,12 +41,22 @@ class User extends Authenticatable
     // Keep for backward compatibility
     public function affiliate()
     {
-        return $this->hasOne(Affiliate::class);
+        return $this->hasOne(Affiliate::class, 'user_id');
     }
 
     public function ownedBusinesses()
     {
         return $this->hasMany(Business::class, 'owner_user_id');
+    }
+
+    public function business()
+    {
+        return $this->hasOne(Business::class, 'owner_user_id');
+    }
+
+    public function businessReviews()
+    {
+        return $this->hasMany(BusinessReview::class);
     }
 
     // Helpers

@@ -47,7 +47,7 @@ class Affiliate extends Model
 
     public function movements()
     {
-        return $this->hasMany(AffiliateMovement::class);
+        return $this->hasMany(\App\Models\Movement::class, 'affiliate_id');
     }
 
     public function getBalanceAttribute()

@@ -72,7 +72,13 @@ class CampaignController extends Controller
      */
     public function create()
     {
-        $businesses = Business::where('owner_user_id', auth()->id())->get();
+        $businesses = auth()->user()->isAdmin()
+            ? Business::all()
+            : collect([Business::firstOrCreate(
+                ['owner_user_id' => auth()->id()],
+                ['name' => auth()->user()->name, 'is_active' => true]
+            )])->filter();
+
         $conversionTypes = ['sale', 'subscription', 'lead'];
         $commissionTypes = ['percentage', 'fixed'];
         $commissionScopes = ['first_payment', 'recurring', 'lifetime'];
@@ -96,9 +102,9 @@ class CampaignController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'business_id' => ['required', 'exists:businesses,id'],
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
+            'link' => ['nullable', 'url', 'max:2048'],
             'description' => ['nullable', 'string'],
             'status' => ['required', 'in:draft,active,paused,ended'],
             'starts_at' => ['required', 'date'],
@@ -110,14 +116,25 @@ class CampaignController extends Controller
             'commission_duration_months' => ['nullable', 'integer', 'min:1'],
             'cookie_duration_days' => ['required', 'integer', 'min:1'],
             'attribution_model' => ['required', 'in:first_click,last_click'],
-            'approval_required' => ['boolean'],
+            'approval_required' => ['nullable', 'boolean'],
             'visibility' => ['required', 'in:public,private'],
-        ]);
+        ];
 
-        // Ensure the business belongs to the authenticated user
-        $business = Business::where('id', $validated['business_id'])
-            ->where('owner_user_id', auth()->id())
-            ->firstOrFail();
+        if (auth()->user()->isAdmin()) {
+            $rules['business_id'] = ['required', 'exists:businesses,id'];
+        }
+
+        $validated = $request->validate($rules);
+
+        // Ensure the business belongs to the authenticated user unless they are an admin
+        // Auto-provision a business profile if the user doesn't have one to prevent 404 errors
+        if (!auth()->user()->isAdmin()) {
+            $business = Business::firstOrCreate(
+                ['owner_user_id' => auth()->id()],
+                ['name' => auth()->user()->name, 'is_active' => true]
+            );
+            $validated['business_id'] = $business->id;
+        }
 
         // Generate slug from name
         $validated['slug'] = $this->generateUniqueSlug($validated['name']);
@@ -149,7 +166,12 @@ class CampaignController extends Controller
     {
         $this->authorize('update', $campaign);
 
-        $businesses = Business::where('owner_user_id', auth()->id())->get();
+        $businesses = auth()->user()->isAdmin()
+            ? Business::all()
+            : collect([Business::firstOrCreate(
+                ['owner_user_id' => auth()->id()],
+                ['name' => auth()->user()->name, 'is_active' => true]
+            )])->filter();
         $conversionTypes = ['sale', 'subscription', 'lead'];
         $commissionTypes = ['percentage', 'fixed'];
         $commissionScopes = ['first_payment', 'recurring', 'lifetime'];
@@ -176,9 +198,9 @@ class CampaignController extends Controller
     {
         $this->authorize('update', $campaign);
 
-        $validated = $request->validate([
-            'business_id' => ['required', 'exists:businesses,id'],
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
+            'link' => ['nullable', 'url', 'max:2048'],
             'description' => ['nullable', 'string'],
             'status' => ['required', 'in:draft,active,paused,ended'],
             'starts_at' => ['required', 'date'],
@@ -190,14 +212,24 @@ class CampaignController extends Controller
             'commission_duration_months' => ['nullable', 'integer', 'min:1'],
             'cookie_duration_days' => ['required', 'integer', 'min:1'],
             'attribution_model' => ['required', 'in:first_click,last_click'],
-            'approval_required' => ['boolean'],
+            'approval_required' => ['nullable', 'boolean'],
             'visibility' => ['required', 'in:public,private'],
-        ]);
+        ];
 
-        // Ensure the business belongs to the authenticated user
-        $business = Business::where('id', $validated['business_id'])
-            ->where('owner_user_id', auth()->id())
-            ->firstOrFail();
+        if (auth()->user()->isAdmin()) {
+            $rules['business_id'] = ['required', 'exists:businesses,id'];
+        }
+
+        $validated = $request->validate($rules);
+
+        // Ensure the business belongs to the authenticated user unless they are an admin
+        if (!auth()->user()->isAdmin()) {
+            $business = Business::firstOrCreate(
+                ['owner_user_id' => auth()->id()],
+                ['name' => auth()->user()->name, 'is_active' => true]
+            );
+            $validated['business_id'] = $business->id;
+        }
 
         // Generate new slug if name has changed
         if ($campaign->name !== $validated['name']) {

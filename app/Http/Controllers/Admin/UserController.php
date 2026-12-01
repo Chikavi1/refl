@@ -20,15 +20,18 @@ class UserController extends Controller
         $user = auth()->user();
 
         if ($user->isAdmin()) {
-            $users = User::latest()->paginate(10);
+            $users = User::with('affiliate')->latest()->paginate(10);
         } else {
             // For business users, get users who are their affiliates
             $business = $user->ownedBusinesses()->first();
 
             if ($business) {
-                $users = User::whereHas('affiliate', function($query) use ($business) {
-                    $query->where('business_id', $business->id);
-                })->latest()->paginate(10);
+                $users = User::with('affiliate')
+                    ->whereHas('affiliate', function($query) use ($business) {
+                        $query->where('business_id', $business->id);
+                    })
+                    ->latest()
+                    ->paginate(10);
             } else {
                 // If no business is found, create an empty paginator
                 $users = User::where('id', 0)->paginate(10);
@@ -36,6 +39,25 @@ class UserController extends Controller
         }
 
         return view('users.index', compact('users'));
+    }
+
+    public function show(User $user)
+    {
+        // Eager load the affiliate relationship with its movements
+        $user->load(['affiliate' => function($query) {
+            $query->with(['movements' => function($q) {
+                $q->orderBy('created_at', 'desc');
+            }]);
+        }]);
+
+        // Debug output - remove this after testing
+        \Log::info('User data:', [
+            'user' => $user->toArray(),
+            'affiliate' => $user->affiliate ? $user->affiliate->toArray() : null,
+            'movements' => $user->affiliate ? $user->affiliate->movements->toArray() : []
+        ]);
+
+        return view('users.show', compact('user'));
     }
 
     public function create()

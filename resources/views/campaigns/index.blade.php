@@ -32,6 +32,11 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm font-medium text-gray-900">{{ $campaign->name }}</div>
                             <div class="text-sm text-gray-500">{{ $campaign->description ? Str::limit($campaign->description, 50) : 'Sin descripción' }}</div>
+                            @if($campaign->link)
+                                <a href="{{ $campaign->link }}" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-600 hover:text-indigo-800 hover:underline break-all">
+                                    {{ $campaign->link }}
+                                </a>
+                            @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">{{ $campaign->business->name }}</div>

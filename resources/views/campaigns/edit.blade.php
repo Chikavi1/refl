@@ -1,24 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-5xl mx-auto">
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">Editar Campaña: {{ $campaign->name }}</h1>
-            <p class="mt-1 text-sm text-gray-500">Actualiza la información de la campaña de afiliados.</p>
+<div class="min-h-screen bg-slate-50 py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Editar Campaña: <span class="text-slate-400">{{ $campaign->name }}</span></h1>
+            <p class="mt-2 text-lg text-slate-500">Actualiza la información de la campaña de afiliados.</p>
         </div>
 
         @if ($errors->any())
-            <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
-                <div class="flex">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-8 shadow-sm">
+                <div class="flex items-start">
                     <div class="flex-shrink-0">
-                        <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                        <svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <div class="ml-3">
-                        <h3 class="text-sm font-medium text-red-800">
-                            Por favor, corrige los siguientes errores:
+                    <div class="ml-4">
+                        <h3 class="text-sm font-bold text-red-800 uppercase tracking-wide">
+                            Hubo un problema con tu formulario
                         </h3>
                         <div class="mt-2 text-sm text-red-700">
                             <ul class="list-disc pl-5 space-y-1">
@@ -32,7 +33,7 @@
             </div>
         @endif
 
-        <form action="{{ route('campaigns.update', $campaign) }}" method="POST" class="space-y-6">
+        <form action="{{ route('campaigns.update', $campaign) }}" method="POST">
             @csrf
             @method('PUT')
             @include('campaigns._form')

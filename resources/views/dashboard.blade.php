@@ -13,9 +13,9 @@
         </div>
     </x-slot>
 
-    <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <!-- Earnings Card -->
+     <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
                 <div class="flex items-center justify-between">
 
@@ -33,8 +33,7 @@
                 </div>
             </div>
 
-            <!-- Profit Card -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
+             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
                 <div class="flex items-center justify-between">
 
                     <div class="p-3 rounded-lg bg-green-50">
@@ -51,8 +50,7 @@
                 </div>
             </div>
 
-            <!-- Average Value Card -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
+             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
                 <div class="flex items-center justify-between">
 
                     <div class="p-3 rounded-lg bg-amber-50">
@@ -69,8 +67,7 @@
                 </div>
             </div>
 
-            <!-- Refund Rate Card -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
+             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-300">
                 <div class="flex items-center justify-between">
 
                     <div class="p-3 rounded-lg bg-purple-50">
@@ -86,7 +83,7 @@
                     <p class="mt-2 text-xs text-gray-500">+3.2% from last month</p>
                 </div>
             </div>
-        </div>
+        </div> -->
 
 
          <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
@@ -195,7 +192,7 @@
                 </div>
             @endif
         </div>
-    </div>
+    </div>  
 
     @push('scripts')
     <script>

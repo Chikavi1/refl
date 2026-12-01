@@ -12,6 +12,7 @@ class Campaign extends Model
         'business_id',
         'name',
         'slug',
+        'link',
         'description',
         'status',
         'starts_at',

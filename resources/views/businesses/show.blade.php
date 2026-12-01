@@ -58,6 +58,18 @@
 
     <!-- Main Content -->
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @if (session('success'))
+            <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="flex flex-col lg:flex-row gap-8">
             <!-- Left Column -->
             <div class="lg:w-2/3">
@@ -78,15 +90,15 @@
                             </div>
                             <div class="bg-gray-50 p-4 rounded-lg">
                                 <p class="text-sm text-gray-500">Total de Reseñas</p>
-                                <p class="text-2xl font-bold">{{ rand(5, 200) }}</p>
-                                <p class="text-xs text-green-600">+8% desde el mes pasado</p>
+                                <p class="text-2xl font-bold">{{ $reviewCount }}</p>
+                                <p class="text-xs text-gray-500">Opiniones verificadas de afiliados</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded-lg">
                                 <p class="text-sm text-gray-500">Calificación General</p>
                                 <div class="flex items-center">
                                     <span class="text-yellow-400">
                                         @for($i = 0; $i < 5; $i++)
-                                            @if($i < floor(4.2))
+                                            @if($i < floor($averageRating))
                                                 <svg class="w-5 h-5 inline" fill="currentColor" viewBox="0 0 20 20">
                                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                                 </svg>
@@ -97,9 +109,9 @@
                                             @endif
                                         @endfor
                                     </span>
-                                    <span class="ml-2 text-gray-700 font-medium">4.2</span>
+                                    <span class="ml-2 text-gray-700 font-medium">{{ number_format($averageRating, 1) }}</span>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-1">Basado en {{ rand(5, 200) }} reseñas</p>
+                                <p class="text-xs text-gray-500 mt-1">Basado en {{ $reviewCount }} reseñas</p>
                             </div>
                         </div>
                     </div>
@@ -180,58 +192,164 @@
                     </div>
                 </div>
 
+                <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-xl font-semibold text-gray-800">Campanas relacionadas</h2>
+                                <p class="text-sm text-gray-500 mt-1">Programas activos y configurados para este negocio.</p>
+                            </div>
+                            <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                                {{ $business->campaigns->count() }} {{
+                                    \Illuminate\Support\Str::plural('campana', $business->campaigns->count())
+                                }}
+                            </span>
+                        </div>
+
+                        @if($business->campaigns->isNotEmpty())
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach($business->campaigns as $campaign)
+                                    <a href="{{ route('campaigns.show', $campaign) }}" class="block rounded-xl border border-gray-200 bg-gray-50 p-5 transition hover:border-blue-300 hover:bg-white hover:shadow-md">
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div>
+                                                <h3 class="text-base font-semibold text-gray-900">{{ $campaign->name }}</h3>
+                                                <p class="mt-1 text-sm text-gray-500">
+                                                    {{ $campaign->description ? \Illuminate\Support\Str::limit($campaign->description, 110) : 'Sin descripcion disponible.' }}
+                                                </p>
+                                            </div>
+                                            <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium {{
+                                                $campaign->status === 'active' ? 'bg-green-100 text-green-800' :
+                                                ($campaign->status === 'draft' ? 'bg-slate-100 text-slate-700' :
+                                                ($campaign->status === 'paused' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700'))
+                                            }}">
+                                                {{ ucfirst($campaign->status) }}
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                                            <div class="rounded-lg bg-white px-3 py-2 border border-gray-200">
+                                                <p class="text-gray-500">Conversion</p>
+                                                <p class="font-medium text-gray-900">{{ ucfirst($campaign->conversion_type) }}</p>
+                                            </div>
+                                            <div class="rounded-lg bg-white px-3 py-2 border border-gray-200">
+                                                <p class="text-gray-500">Comision</p>
+                                                <p class="font-medium text-gray-900">
+                                                    {{ $campaign->commission_type === 'percentage' ? $campaign->commission_value . '%' : '$' . number_format($campaign->commission_value, 2) }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-4 flex items-center justify-between text-xs text-gray-500">
+                                            <span>Cookie: {{ $campaign->cookie_duration_days }} dias</span>
+                                            <span>{{ ucfirst($campaign->visibility) }}</span>
+                                        </div>
+
+                                        @if($campaign->link)
+                                            <div class="mt-3 text-sm">
+                                                <span class="text-gray-500">Enlace:</span>
+                                                <span class="text-indigo-600 break-all">{{ $campaign->link }}</span>
+                                            </div>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center">
+                                <p class="text-sm font-medium text-gray-700">Este negocio todavia no tiene campanas relacionadas.</p>
+                                <p class="mt-1 text-sm text-gray-500">Cuando se creen campanas para este negocio apareceran aqui.</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
                 <!-- Additional Sections -->
                 <div class=" gap-6 mb-6">
                     <!-- Reviews Summary -->
                     <div class="bg-white rounded-lg shadow overflow-hidden">
                         <div class="p-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Reseñas</h3>
+                            <div class="flex items-start justify-between gap-4 mb-6">
+                                <div>
+                                    <h3 class="text-lg font-medium text-gray-900">Reseñas</h3>
+                                    <p class="mt-1 text-sm text-gray-500">Solo pueden opinar usuarios que ya tuvieron movimientos asociados a este negocio.</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-3xl font-bold text-gray-900">{{ number_format($averageRating, 1) }}</p>
+                                    <p class="text-sm text-gray-500">{{ $reviewCount }} reseñas</p>
+                                </div>
+                            </div>
+
+                            @if(! $reviewsEnabled)
+                                <div class="mb-6 rounded-xl border border-dashed border-amber-300 bg-amber-50 px-4 py-5 text-sm text-amber-700">
+                                    Las reseñas están deshabilitadas hasta que  obtengas el primer cliente.
+                                </div>
+                            @elseif($canLeaveReview)
+                                <form method="POST" action="{{ route('businesses.reviews.store', $business) }}" class="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                                    @csrf
+                                    <div class="grid gap-4 md:grid-cols-[180px_1fr] md:items-start">
+                                        <div>
+                                            <label for="rating" class="block text-sm font-medium text-gray-700">Tu calificación</label>
+                                            <select id="rating" name="rating" class="mt-2 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                @for($rating = 5; $rating >= 1; $rating--)
+                                                    <option value="{{ $rating }}" @selected(old('rating', $userReview?->rating) == $rating)>
+                                                        {{ $rating }} estrella{{ $rating > 1 ? 's' : '' }}
+                                                    </option>
+                                                @endfor
+                                            </select>
+                                            @error('rating')
+                                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+
+                                        <div>
+                                            <label for="comment" class="block text-sm font-medium text-gray-700">Comentario</label>
+                                            <textarea id="comment" name="comment" rows="4" class="mt-2 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Comparte tu experiencia con este negocio...">{{ old('comment', $userReview?->comment) }}</textarea>
+                                            @error('comment')
+                                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4 flex items-center justify-between gap-3">
+                                        <p class="text-xs text-gray-500">
+                                            {{ $userReview ? 'Ya dejaste una reseña. Si quieres, puedes actualizarla.' : 'Tu reseña quedará asociada a tu cuenta.' }}
+                                        </p>
+                                        <button type="submit" class="inline-flex items-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800">
+                                            {{ $userReview ? 'Actualizar reseña' : 'Publicar reseña' }}
+                                        </button>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="mb-6 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-sm text-gray-600">
+                                    Necesitas tener al menos un movimiento registrado con este negocio para poder dejar una reseña.
+                                </div>
+                            @endif
+
                             <div class="space-y-4">
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>5 estrellas</span>
-                                        <span class="text-gray-500">75%</span>
+                                @forelse($reviews as $review)
+                                    <article class="rounded-xl border border-gray-200 p-4">
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p class="font-medium text-gray-900">{{ $review->user->name }}</p>
+                                                <p class="mt-1 text-xs text-gray-500">{{ $review->created_at?->diffForHumans() }}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1 text-yellow-400">
+                                                @for($i = 0; $i < 5; $i++)
+                                                    <svg class="h-4 w-4 {{ $i < $review->rating ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                                    </svg>
+                                                @endfor
+                                            </div>
+                                        </div>
+
+                                        <p class="mt-3 text-sm leading-6 text-gray-600">
+                                            {{ $review->comment ?: 'Sin comentario adicional.' }}
+                                        </p>
+                                    </article>
+                                @empty
+                                    <div class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center text-sm text-gray-500">
+                                        Aún no hay reseñas para este negocio.
                                     </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-400 h-2 rounded-full" style="width: 75%"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>4 estrellas</span>
-                                        <span class="text-gray-500">15%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-400 h-2 rounded-full" style="width: 15%"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>3 estrellas</span>
-                                        <span class="text-gray-500">6%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-400 h-2 rounded-full" style="width: 6%"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>2 estrellas</span>
-                                        <span class="text-gray-500">3%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-400 h-2 rounded-full" style="width: 3%"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>1 estrella</span>
-                                        <span class="text-gray-500">1%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-400 h-2 rounded-full" style="width: 1%"></div>
-                                    </div>
-                                </div>
+                                @endforelse
                             </div>
                         </div>
                     </div>
